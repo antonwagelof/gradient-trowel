@@ -5,9 +5,11 @@ Detta projekt är ett Fabric-mod (**Anton's Trowel**, mod-ID: `antons_trowel`) b
 ---
 
 ## Arbetssätt & kommunikation
-- **Pedagogisk svenska:** Kommunicera på enkel, tydlig svenska och använd engelska för etablerade tekniska termer (t.ex. *entrypoint*, *registry*, *mappings*, *hotbar*).
-- **Kort förklaring per fil:** Förklara kort (2–4 meningar) vad varje ny fil gör och varför den behövs.
-- **Plan före ändring:** Presentera alltid en kort plan innan större ändringar eller nya funktioner implementeras.
+- **Pedagogisk mittemellan-nivå:** Förklara på enkel, tydlig svenska *vad som händer* och hur delarna hänger ihop, så att användaren lär sig grunderna i moddning utan att bli överöst av råa Java-klassnamn, metodsignaturer eller långa filsökvägar. Förenkla inte heller bort själva lärandet — håll en bra balans.
+- **Behåll engelska ord på engelska:** Översätt inte engelska Minecraft-ord eller tekniska termer till svenska (använd t.ex. *Trowel*, *Stick*, *Iron Ingot*, *item*, *recipe*, *hotbar*, *registry*, *entrypoint*, *mappings*).
+- **Stegvis teknisk nivå:** Introducera högst 1–2 nya tekniska begrepp per steg och förklara dem kort första gången de dyker upp. Bygg gradvis upp den tekniska nivån över tid när användaren förstår tidigare begrepp.
+- **Kort förklaring per fil:** Förklara kort (2–3 meningar) vad varje ny fil gör och varför den behövs, på begriplig nivå.
+- **Plan före ändring:** Presentera alltid en kort, lättläst plan innan större ändringar eller nya funktioner implementeras.
 - **Verifiera alltid bygget:** Kör `./gradlew build` efter varje delsteg för att säkerställa att projektet kompilerar och bygger grönt.
 
 ---
