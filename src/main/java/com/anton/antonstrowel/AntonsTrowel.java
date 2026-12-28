@@ -1,5 +1,7 @@
 package com.anton.antonstrowel;
 
+import com.anton.antonstrowel.network.ModNetworking;
+import com.anton.antonstrowel.registry.ModDataComponents;
 import com.anton.antonstrowel.registry.ModItems;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.ResourceLocation;
@@ -12,7 +14,9 @@ public class AntonsTrowel implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		ModDataComponents.register();
 		ModItems.register();
+		ModNetworking.register();
 		LOGGER.info("Anton's Trowel initialized!");
 	}
 
