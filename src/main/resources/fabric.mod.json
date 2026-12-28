@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "antons_trowel",
+	"version": "${version}",
+	"name": "Anton's Trowel",
+	"description": "A simple building trowel mod for Minecraft 1.21.1.",
+	"authors": [
+		"Anton"
+	],
+	"license": "CC0-1.0",
+	"icon": "assets/antons_trowel/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.anton.antonstrowel.AntonsTrowel"
+		],
+		"client": [
+			"com.anton.antonstrowel.client.AntonsTrowelClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.7",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": ">=0.107.0"
+	}
+}
