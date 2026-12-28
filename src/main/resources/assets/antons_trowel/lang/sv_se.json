@@ -1,3 +1,6 @@
 {
-	"item.antons_trowel.trowel": "Murslev"
+	"item.antons_trowel.iron_trowel": "Järnmurslev",
+	"item.antons_trowel.golden_trowel": "Guldmurslev",
+	"item.antons_trowel.diamond_trowel": "Diamantmurslev",
+	"item.antons_trowel.netherite_trowel": "Netheritmurslev"
 }

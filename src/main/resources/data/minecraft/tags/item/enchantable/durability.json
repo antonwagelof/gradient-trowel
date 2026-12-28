@@ -1,0 +1,9 @@
+{
+	"replace": false,
+	"values": [
+		"antons_trowel:iron_trowel",
+		"antons_trowel:golden_trowel",
+		"antons_trowel:diamond_trowel",
+		"antons_trowel:netherite_trowel"
+	]
+}

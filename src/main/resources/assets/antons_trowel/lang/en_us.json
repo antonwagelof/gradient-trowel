@@ -1,3 +1,6 @@
 {
-	"item.antons_trowel.trowel": "Trowel"
+	"item.antons_trowel.iron_trowel": "Iron Trowel",
+	"item.antons_trowel.golden_trowel": "Golden Trowel",
+	"item.antons_trowel.diamond_trowel": "Diamond Trowel",
+	"item.antons_trowel.netherite_trowel": "Netherite Trowel"
 }

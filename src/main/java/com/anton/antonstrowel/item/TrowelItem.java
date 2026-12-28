@@ -3,19 +3,21 @@ package com.anton.antonstrowel.item;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 
-public class TrowelItem extends Item {
-	public TrowelItem(Properties properties) {
-		super(properties);
+public class TrowelItem extends TieredItem {
+	public TrowelItem(Tier tier, Properties properties) {
+		super(tier, properties);
 	}
 
 	@Override
@@ -53,7 +55,15 @@ public class TrowelItem extends Item {
 			hitResult
 		);
 
-		return blockItem.place(placeContext);
+		InteractionResult result = blockItem.place(placeContext);
+		if (result.consumesAction()) {
+			context.getItemInHand().hurtAndBreak(
+				1,
+				player,
+				LivingEntity.getSlotForHand(context.getHand())
+			);
+		}
+		return result;
 	}
 
 	private static List<ItemStack> collectHotbarBlockStacks(Inventory inventory) {
