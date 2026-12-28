@@ -1,0 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "antons_trowel_gametest",
+	"version": "0.1.0",
+	"name": "Anton's Trowel GameTests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.anton.antonstrowel.gametest.TrowelGameTests"
+		]
+	},
+	"depends": {
+		"antons_trowel": "*"
+	}
+}

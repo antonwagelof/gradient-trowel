@@ -56,7 +56,7 @@ public class TrowelItem extends TieredItem {
 		);
 
 		InteractionResult result = blockItem.place(placeContext);
-		if (result.consumesAction()) {
+		if (result.consumesAction() && !player.hasInfiniteMaterials()) {
 			context.getItemInHand().hurtAndBreak(
 				1,
 				player,
