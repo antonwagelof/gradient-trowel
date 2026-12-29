@@ -23,7 +23,9 @@ public final class TrowelBlockSelector {
 
 		int yMin = config.hasHeightBounds() ? config.yMin() : targetPos.getY() - 5;
 		int yMax = config.hasHeightBounds() ? config.yMax() : targetPos.getY() + 5;
-		double baseT = clamp01((double) (targetPos.getY() - yMin) / (double) Math.max(1, yMax - yMin));
+		double rawHeight = clamp01((double) (targetPos.getY() - yMin) / (double) Math.max(1, yMax - yMin));
+		// Mjuk kantmarginal (0.12 -> 0.88) så både botten och toppen får naturligt överlapp även med 3–4 block
+		double baseT = 0.12 + rawHeight * 0.76;
 
 		double scale = preset.noiseScale();
 		double detailScale = scale * 0.36;
