@@ -38,5 +38,5 @@
 	"tooltip.antons_trowel.on": "ON",
 	"tooltip.antons_trowel.off": "OFF",
 	"tooltip.antons_trowel.height_range": "Height: Y %s – %s",
-	"tooltip.antons_trowel.cycle_hint": "[R] Mode  •  [Shift+R] Replace"
+	"tooltip.antons_trowel.cycle_hint": "[%s] Mode  •  [Shift+%s] Replace"
 }

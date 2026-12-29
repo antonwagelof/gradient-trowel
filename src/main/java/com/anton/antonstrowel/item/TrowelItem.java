@@ -278,7 +278,8 @@ public class TrowelItem extends TieredItem {
 					.withStyle(ChatFormatting.DARK_GRAY)
 			);
 		}
-		addLine.accept(Component.translatable("tooltip.antons_trowel.cycle_hint").withStyle(ChatFormatting.DARK_GRAY));
+		Component keyName = Component.keybind("key.antons_trowel.cycle_preset");
+		addLine.accept(Component.translatable("tooltip.antons_trowel.cycle_hint", keyName, keyName).withStyle(ChatFormatting.DARK_GRAY));
 	}
 
 	public static List<ItemStack> collectHotbarBlockStacks(Inventory inventory) {

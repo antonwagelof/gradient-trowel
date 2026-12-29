@@ -30,14 +30,14 @@ public class AntonsTrowelClient implements ClientModInitializer {
 		cyclePresetKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
 			"key.antons_trowel.cycle_preset",
 			InputConstants.Type.KEYSYM,
-			GLFW.GLFW_KEY_R,
+			GLFW.GLFW_KEY_G,
 			keyCategory
 		));
 		*///?} else {
 		cyclePresetKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
 			"key.antons_trowel.cycle_preset",
 			InputConstants.Type.KEYSYM,
-			GLFW.GLFW_KEY_R,
+			GLFW.GLFW_KEY_G,
 			"category.antons_trowel"
 		));
 		//?}

@@ -6,12 +6,12 @@ I made this mod for my own survival world because I wanted a Vanilla-style trowe
 
 ## What it does
 
-**Random & Wall Mode (`R`)**  
+**Random & Wall Mode (`G`)**  
 In Random mode it places a random block from your hotbar, just like a normal trowel. Switch to Wall mode to build vertical gradients using your hotbar order (left = bottom, right = top) with some 3D noise mixed in so it doesn't look like flat stripes. `Shift + Right-Click` the bottom and top of your wall to set the height.
 
 ![Replace Mode swapping blocks](docs/media/replace-mode.webp)
 
-**Replace Mode (`Shift + R`)**  
+**Replace Mode (`Shift + G`)**  
 Turn on Replace mode and `Left-Click` existing blocks to swap them with your palette. Keeps the rotation on logs, stairs, slabs, and walls, drops normal items, and skips chests/furnaces/doors/bedrock.
 
 **Chest, Barrel & Shulker Linking (`Shift + Right-Click`)**  
@@ -33,14 +33,13 @@ Crafted diagonally with **1 Stick + 2 Iron / Gold / Diamonds**, or upgraded to N
 ## Controls
 
 * `Right-Click` — Place block
-* `R` — Switch Random / Wall mode *(rebindable)*
-* `Shift + R` — Toggle Replace mode
+* `G` — Switch Random / Wall mode *(rebindable)*
+* `Shift + G` — Toggle Replace mode
 * `Left-Click` *(Replace mode)* — Swap existing block
 * `Shift + Right-Click` — Set wall bottom/top, or link/unlink a container
 
 ## Info
 
 * Fabric, only needs [Fabric API](https://modrinth.com/mod/fabric-api) (needed on both client and server)
-* English and Swedish translations included
 * MIT license, feel free to use in modpacks
 * Still in beta (`0.1.0`), let me know on [GitHub](https://github.com/antonwagelof/gradient-trowel/issues) if you find a bug!
