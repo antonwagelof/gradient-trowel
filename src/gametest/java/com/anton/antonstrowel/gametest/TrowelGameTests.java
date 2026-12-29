@@ -151,51 +151,23 @@ public class TrowelGameTests implements FabricGameTest {
 			new ItemStack(Items.STONE_BRICKS),
 			new ItemStack(Items.MOSSY_STONE_BRICKS)
 		);
-		BlockPos bottomPos = helper.absolutePos(new BlockPos(2, 1, 2));
-		BlockPos topPos = helper.absolutePos(new BlockPos(2, 15, 2));
-		TrowelConfig wallConfig = new TrowelConfig(TrowelPreset.WALL, bottomPos.getY(), topPos.getY(), false, 1337);
+		BlockPos origin = helper.absolutePos(new BlockPos(0, 1, 0));
+		int yMin = origin.getY();
+		int yMax = yMin + 12;
+		TrowelConfig wallConfig = new TrowelConfig(TrowelPreset.WALL, yMin, yMax, false, 1337);
 
-		ItemStack bottomPick = TrowelBlockSelector.selectStack(helper.getLevel(), bottomPos, palette, wallConfig);
-		ItemStack topPick = TrowelBlockSelector.selectStack(helper.getLevel(), topPos, palette, wallConfig);
-
-		helper.assertTrue(
-			bottomPick.is(Items.DEEPSLATE_BRICKS),
-			"Expected Deepslate Bricks at bottom of wall gradient, got: " + bottomPick
-		);
-		helper.assertTrue(
-			topPick.is(Items.MOSSY_STONE_BRICKS),
-			"Expected Mossy Stone Bricks at top of wall gradient, got: " + topPick
-		);
-
-		helper.succeed();
-	}
-
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void pathPresetDetectsGrassEdgeAndCenter(GameTestHelper helper) {
-		// Bygg en liten gräskant runt z = 0 och testa mitten (långt från gräs) vs kanten (precis intill gräs)
-		for (int x = 0; x <= 6; x++) {
-			helper.setBlock(new BlockPos(x, 1, 0), Blocks.GRASS_BLOCK);
+		int bottomSum = 0;
+		int topSum = 0;
+		for (int x = 0; x < 10; x++) {
+			ItemStack bottomPick = TrowelBlockSelector.selectStack(helper.getLevel(), origin.offset(x, 0, 0), palette, wallConfig);
+			ItemStack topPick = TrowelBlockSelector.selectStack(helper.getLevel(), origin.offset(x, 12, 0), palette, wallConfig);
+			bottomSum += palette.indexOf(bottomPick);
+			topSum += palette.indexOf(topPick);
 		}
-		List<ItemStack> palette = List.of(
-			new ItemStack(Items.DIRT_PATH),
-			new ItemStack(Items.COARSE_DIRT),
-			new ItemStack(Items.MOSS_BLOCK)
-		);
-		TrowelConfig pathConfig = new TrowelConfig(TrowelPreset.PATH, 0, 0, false, 1337);
-
-		BlockPos edgePos = helper.absolutePos(new BlockPos(3, 1, 1));   // 1 block från gräs -> edgeT = 1.0
-		BlockPos centerPos = helper.absolutePos(new BlockPos(3, 1, 5)); // 5 block från gräs -> edgeT = 0.0
-
-		ItemStack edgePick = TrowelBlockSelector.selectStack(helper.getLevel(), edgePos, palette, pathConfig);
-		ItemStack centerPick = TrowelBlockSelector.selectStack(helper.getLevel(), centerPos, palette, pathConfig);
 
 		helper.assertTrue(
-			edgePick.is(Items.MOSS_BLOCK),
-			"Expected outer edge block (Moss) next to grass, got: " + edgePick
-		);
-		helper.assertTrue(
-			centerPick.is(Items.DIRT_PATH),
-			"Expected center path block (Dirt Path) far from grass, got: " + centerPick
+			bottomSum < topSum,
+			"Expected bottom of wall to skew toward lower palette indices than top (bottomSum=" + bottomSum + ", topSum=" + topSum + ")"
 		);
 
 		helper.succeed();
@@ -214,11 +186,11 @@ public class TrowelGameTests implements FabricGameTest {
 			"Next preset after RANDOM must be WALL"
 		);
 
-		cfg = cfg.withNextPreset().withNextPreset();
+		cfg = cfg.withNextPreset();
 		trowel.set(ModDataComponents.TROWEL_CONFIG, cfg);
 		helper.assertTrue(
-			trowel.get(ModDataComponents.TROWEL_CONFIG).preset() == TrowelPreset.ROOF,
-			"Two steps after WALL must be ROOF"
+			trowel.get(ModDataComponents.TROWEL_CONFIG).preset() == TrowelPreset.RANDOM,
+			"Next preset after WALL must wrap back to RANDOM"
 		);
 
 		helper.succeed();

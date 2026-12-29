@@ -4,15 +4,13 @@
 	"item.antons_trowel.diamond_trowel": "Diamond Trowel",
 	"item.antons_trowel.netherite_trowel": "Netherite Trowel",
 	"category.antons_trowel": "Anton's Trowel",
-	"key.antons_trowel.cycle_preset": "Cycle Trowel Preset",
+	"key.antons_trowel.cycle_preset": "Switch Trowel Mode",
 	"preset.antons_trowel.random": "Random",
-	"preset.antons_trowel.wall": "Castle Wall (Gradient + Noise)",
-	"preset.antons_trowel.path": "Forest Path (Center → Edge)",
-	"preset.antons_trowel.roof": "Roof (Gradient + Noise)",
+	"preset.antons_trowel.wall": "Wall (Gradient + Noise)",
 	"message.antons_trowel.preset_selected": "Trowel Mode: %s",
 	"message.antons_trowel.marked_bottom": "Bottom height set: Y = %s (Shift-click top next)",
-	"message.antons_trowel.marked_range": "Height gradient set: Y = %s to %s",
+	"message.antons_trowel.marked_range": "Wall gradient set: Y = %s to %s",
 	"tooltip.antons_trowel.preset": "Mode: %s",
 	"tooltip.antons_trowel.height_range": "Height: Y %s – %s",
-	"tooltip.antons_trowel.cycle_hint": "Press [R] to switch preset"
+	"tooltip.antons_trowel.cycle_hint": "Press [R] to switch mode"
 }

@@ -4,9 +4,7 @@ import net.minecraft.util.StringRepresentable;
 
 public enum TrowelPreset implements StringRepresentable {
 	RANDOM("random", 0.0, 0.0, 0.0, false),
-	WALL("wall", 4.5, 0.35, 0.06, true),
-	PATH("path", 3.5, 0.35, 0.08, false),
-	ROOF("roof", 4.0, 0.45, 0.04, true);
+	WALL("wall", 6.0, 0.70, 0.20, true);
 
 	private final String serializedName;
 	private final double noiseScale;
