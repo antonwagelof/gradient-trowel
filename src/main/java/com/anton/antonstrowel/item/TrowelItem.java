@@ -6,6 +6,7 @@ import com.anton.antonstrowel.util.TrowelBlockSelector;
 import com.anton.antonstrowel.util.TrowelLinkedStorage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -14,33 +15,72 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Tier;
-import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+//? if >=1.21.2 {
+/*import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.level.block.Block;
+*///?} else {
+import net.minecraft.world.item.Tier;
+import net.minecraft.world.item.TieredItem;
+//?}
+//? if >=1.21.5 {
+/*import net.minecraft.world.item.component.TooltipDisplay;
+*///?}
 
+//? if >=1.21.2 {
+/*public class TrowelItem extends Item {
+*///?} else {
 public class TrowelItem extends TieredItem {
+//?}
 	private static final float TROWEL_MINING_SPEED_MULTIPLIER = 0.60F;
 
 	private final int linkRange;
 
-	public TrowelItem(Tier tier, int linkRange, Properties properties) {
-		super(tier, properties.component(DataComponents.TOOL, createToolProperties(tier)));
+	//? if >=1.21.2 {
+	/*public TrowelItem(ToolMaterial material, int linkRange, Properties properties) {
+		super(applyTrowelProperties(material, properties));
 		this.linkRange = linkRange;
 	}
 
-	public int getLinkRange() {
-		return this.linkRange;
+	private static Properties applyTrowelProperties(ToolMaterial material, Properties properties) {
+		HolderGetter<Block> blocks = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.BLOCK);
+		float speed = material.speed() * TROWEL_MINING_SPEED_MULTIPLIER;
+		Tool tool = new Tool(
+			List.of(
+				Tool.Rule.deniesDrops(blocks.getOrThrow(material.incorrectBlocksForDrops())),
+				Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_PICKAXE), speed),
+				Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_SHOVEL), speed),
+				Tool.Rule.minesAndDrops(blocks.getOrThrow(BlockTags.MINEABLE_WITH_AXE), speed)
+			),
+			1.0F,
+			1,
+			true
+		);
+		return properties
+			.durability(material.durability())
+			.repairable(material.repairItems())
+			.enchantable(material.enchantmentValue())
+			.component(DataComponents.TOOL, tool);
+	}
+	*///?} else {
+	public TrowelItem(Tier tier, int linkRange, Properties properties) {
+		super(tier, properties.component(DataComponents.TOOL, createToolProperties(tier)));
+		this.linkRange = linkRange;
 	}
 
 	private static Tool createToolProperties(Tier tier) {
@@ -56,6 +96,11 @@ public class TrowelItem extends TieredItem {
 			1
 		);
 	}
+	//?}
+
+	public int getLinkRange() {
+		return this.linkRange;
+	}
 
 	@Override
 	public InteractionResult useOn(UseOnContext context) {
@@ -68,6 +113,9 @@ public class TrowelItem extends TieredItem {
 		TrowelConfig config = trowelStack.getOrDefault(ModDataComponents.TROWEL_CONFIG, TrowelConfig.DEFAULT);
 		Level level = context.getLevel();
 		BlockPos clickedPos = context.getClickedPos();
+		EquipmentSlot handSlot = context.getHand() == InteractionHand.MAIN_HAND
+			? EquipmentSlot.MAINHAND
+			: EquipmentSlot.OFFHAND;
 
 		// 1. Shift + högerklick på Chest / Barrel / Shulker Box länkar eller avlänkar kistan
 		if (player.isShiftKeyDown() && TrowelLinkedStorage.isLinkableContainer(level, clickedPos)) {
@@ -156,7 +204,7 @@ public class TrowelItem extends TieredItem {
 
 			if (placed) {
 				if (!player.hasInfiniteMaterials()) {
-					trowelStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+					trowelStack.hurtAndBreak(1, player, handSlot);
 				}
 				return InteractionResult.CONSUME;
 			}
@@ -187,29 +235,36 @@ public class TrowelItem extends TieredItem {
 
 		InteractionResult result = blockItem.place(placeContext);
 		if (result.consumesAction() && !player.hasInfiniteMaterials()) {
-			trowelStack.hurtAndBreak(
-				1,
-				player,
-				LivingEntity.getSlotForHand(context.getHand())
-			);
+			trowelStack.hurtAndBreak(1, player, handSlot);
 		}
 		return result;
 	}
 
+	//? if >=1.21.5 {
+	/*@Override
+	public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+		addTooltipLines(stack, tooltip);
+	}
+	*///?} else {
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+		addTooltipLines(stack, tooltip::add);
+	}
+	//?}
+
+	private void addTooltipLines(ItemStack stack, Consumer<Component> addLine) {
 		TrowelConfig config = stack.getOrDefault(ModDataComponents.TROWEL_CONFIG, TrowelConfig.DEFAULT);
 		Component presetName = Component.translatable(config.preset().translationKey()).withStyle(ChatFormatting.AQUA);
-		tooltip.add(Component.translatable("tooltip.antons_trowel.preset", presetName).withStyle(ChatFormatting.GRAY));
+		addLine.accept(Component.translatable("tooltip.antons_trowel.preset", presetName).withStyle(ChatFormatting.GRAY));
 
 		Component replaceState = Component.translatable(
 			config.replaceMode() ? "tooltip.antons_trowel.on" : "tooltip.antons_trowel.off"
 		).withStyle(config.replaceMode() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
-		tooltip.add(Component.translatable("tooltip.antons_trowel.replace_mode", replaceState).withStyle(ChatFormatting.GRAY));
+		addLine.accept(Component.translatable("tooltip.antons_trowel.replace_mode", replaceState).withStyle(ChatFormatting.GRAY));
 
 		config.linkedChest().ifPresent(linked -> {
 			BlockPos pos = linked.pos();
-			tooltip.add(
+			addLine.accept(
 				Component.translatable(
 					"tooltip.antons_trowel.linked_chest",
 					pos.getX(), pos.getY(), pos.getZ(), this.linkRange
@@ -218,12 +273,12 @@ public class TrowelItem extends TieredItem {
 		});
 
 		if (config.preset().usesHeightBounds() && config.hasHeightBounds()) {
-			tooltip.add(
+			addLine.accept(
 				Component.translatable("tooltip.antons_trowel.height_range", config.yMin(), config.yMax())
 					.withStyle(ChatFormatting.DARK_GRAY)
 			);
 		}
-		tooltip.add(Component.translatable("tooltip.antons_trowel.cycle_hint").withStyle(ChatFormatting.DARK_GRAY));
+		addLine.accept(Component.translatable("tooltip.antons_trowel.cycle_hint").withStyle(ChatFormatting.DARK_GRAY));
 	}
 
 	public static List<ItemStack> collectHotbarBlockStacks(Inventory inventory) {

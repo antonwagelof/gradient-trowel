@@ -1,0 +1,16 @@
+{
+	"type": "minecraft:smithing_transform",
+	"addition": {
+		"item": "minecraft:netherite_ingot"
+	},
+	"base": {
+		"item": "antons_trowel:diamond_trowel"
+	},
+	"result": {
+		"count": 1,
+		"id": "antons_trowel:netherite_trowel"
+	},
+	"template": {
+		"item": "minecraft:netherite_upgrade_smithing_template"
+	}
+}

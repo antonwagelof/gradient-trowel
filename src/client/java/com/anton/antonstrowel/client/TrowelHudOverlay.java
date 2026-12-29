@@ -48,7 +48,11 @@ public final class TrowelHudOverlay {
 		}
 
 		ItemStack held = findHeldTrowel(player);
+		//? if >=1.21.5 {
+		/*int currentSlot = player.getInventory().getSelectedSlot();
+		*///?} else {
 		int currentSlot = player.getInventory().selected;
+		//?}
 
 		if (held.isEmpty()) {
 			reset();

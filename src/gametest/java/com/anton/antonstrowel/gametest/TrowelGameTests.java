@@ -9,17 +9,25 @@ import com.anton.antonstrowel.registry.ModItems;
 import com.anton.antonstrowel.util.TrowelBlockSelector;
 import java.util.List;
 import java.util.Optional;
+//? if >=1.21.5 {
+/*import net.fabricmc.fabric.api.gametest.v1.GameTest;
+*///?} else {
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.gametest.framework.GameTest;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
+//? if >=1.21.2 {
+/*import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.ResourceKey;
+*///?} else {
+import net.minecraft.core.Registry;
+//?}
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -39,9 +47,17 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
+//? if >=1.21.5 {
+/*public class TrowelGameTests {
+*///?} else {
 public class TrowelGameTests implements FabricGameTest {
+//?}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void survivalPlacementConsumesBlockAndDurability(GameTestHelper helper) {
 		BlockPos baseRel = new BlockPos(1, 1, 1);
 		BlockPos placedRel = new BlockPos(1, 2, 1);
@@ -73,7 +89,11 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void creativePlacementDoesNotConsumeBlockOrDurability(GameTestHelper helper) {
 		BlockPos baseRel = new BlockPos(1, 1, 1);
 		BlockPos placedRel = new BlockPos(1, 2, 1);
@@ -97,7 +117,11 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void tierStatsDurabilityAndFireResistance(GameTestHelper helper) {
 		ItemStack iron = new ItemStack(ModItems.IRON_TROWEL);
 		ItemStack gold = new ItemStack(ModItems.GOLDEN_TROWEL);
@@ -109,19 +133,39 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.assertValueEqual(diamond.getMaxDamage(), 1561, "diamond max durability");
 		helper.assertValueEqual(netherite.getMaxDamage(), 2031, "netherite max durability");
 
+		//? if >=1.21.2 {
+		/*helper.assertFalse(iron.has(DataComponents.DAMAGE_RESISTANT), "iron should not be fire resistant");
+		helper.assertTrue(netherite.has(DataComponents.DAMAGE_RESISTANT), "netherite must be fire resistant");
+		*///?} else {
 		helper.assertFalse(iron.has(DataComponents.FIRE_RESISTANT), "iron should not be fire resistant");
 		helper.assertTrue(netherite.has(DataComponents.FIRE_RESISTANT), "netherite must be fire resistant");
+		//?}
 
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void anvilRepairAndEnchantmentSupport(GameTestHelper helper) {
 		ItemStack iron = new ItemStack(ModItems.IRON_TROWEL);
 		ItemStack gold = new ItemStack(ModItems.GOLDEN_TROWEL);
 		ItemStack diamond = new ItemStack(ModItems.DIAMOND_TROWEL);
 		ItemStack netherite = new ItemStack(ModItems.NETHERITE_TROWEL);
 
+		//? if >=1.21.2 {
+		/*helper.assertTrue(iron.isValidRepairItem(new ItemStack(Items.IRON_INGOT)), "iron repair");
+		helper.assertFalse(iron.isValidRepairItem(new ItemStack(Items.DIAMOND)), "iron rejects diamond");
+		helper.assertTrue(gold.isValidRepairItem(new ItemStack(Items.GOLD_INGOT)), "gold repair");
+		helper.assertTrue(diamond.isValidRepairItem(new ItemStack(Items.DIAMOND)), "diamond repair");
+		helper.assertTrue(netherite.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT)), "netherite repair");
+
+		HolderLookup.RegistryLookup<Enchantment> enchants = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+		Holder.Reference<Enchantment> unbreaking = enchants.getOrThrow(Enchantments.UNBREAKING);
+		Holder.Reference<Enchantment> mending = enchants.getOrThrow(Enchantments.MENDING);
+		*///?} else {
 		helper.assertTrue(ModItems.IRON_TROWEL.isValidRepairItem(iron, new ItemStack(Items.IRON_INGOT)), "iron repair");
 		helper.assertFalse(ModItems.IRON_TROWEL.isValidRepairItem(iron, new ItemStack(Items.DIAMOND)), "iron rejects diamond");
 		helper.assertTrue(ModItems.GOLDEN_TROWEL.isValidRepairItem(gold, new ItemStack(Items.GOLD_INGOT)), "gold repair");
@@ -131,6 +175,7 @@ public class TrowelGameTests implements FabricGameTest {
 		Registry<Enchantment> enchants = helper.getLevel().registryAccess().registryOrThrow(Registries.ENCHANTMENT);
 		Holder.Reference<Enchantment> unbreaking = enchants.getHolderOrThrow(Enchantments.UNBREAKING);
 		Holder.Reference<Enchantment> mending = enchants.getHolderOrThrow(Enchantments.MENDING);
+		//?}
 
 		for (ItemStack stack : new ItemStack[] { iron, gold, diamond, netherite }) {
 			helper.assertTrue(unbreaking.value().canEnchant(stack), stack + " should support Unbreaking");
@@ -140,17 +185,25 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void allCraftingAndSmithingRecipesLoaded(GameTestHelper helper) {
-		assertRecipeResult(helper, AntonsTrowel.id("iron_trowel"), ModItems.IRON_TROWEL);
-		assertRecipeResult(helper, AntonsTrowel.id("golden_trowel"), ModItems.GOLDEN_TROWEL);
-		assertRecipeResult(helper, AntonsTrowel.id("diamond_trowel"), ModItems.DIAMOND_TROWEL);
-		assertRecipeResult(helper, AntonsTrowel.id("netherite_trowel_smithing"), ModItems.NETHERITE_TROWEL);
+		assertRecipeLoaded(helper, "iron_trowel", ModItems.IRON_TROWEL);
+		assertRecipeLoaded(helper, "golden_trowel", ModItems.GOLDEN_TROWEL);
+		assertRecipeLoaded(helper, "diamond_trowel", ModItems.DIAMOND_TROWEL);
+		assertRecipeLoaded(helper, "netherite_trowel_smithing", ModItems.NETHERITE_TROWEL);
 
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void wallPresetRespectsHeightGradient(GameTestHelper helper) {
 		List<ItemStack> palette = List.of(
 			new ItemStack(Items.DEEPSLATE_BRICKS),
@@ -179,7 +232,11 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void configDataComponentPersistsPresetCycle(GameTestHelper helper) {
 		ItemStack trowel = new ItemStack(ModItems.DIAMOND_TROWEL);
 		TrowelConfig cfg = trowel.getOrDefault(ModDataComponents.TROWEL_CONFIG, TrowelConfig.DEFAULT);
@@ -202,7 +259,11 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void replaceModeSwapsBlockAndPreservesOrientation(GameTestHelper helper) {
 		BlockPos relPos = new BlockPos(1, 1, 1);
 		BlockState horizontalOakLog = Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
@@ -232,7 +293,11 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void replaceModeProtectsChestsAndBedrock(GameTestHelper helper) {
 		BlockPos chestRel = new BlockPos(1, 1, 1);
 		BlockPos bedrockRel = new BlockPos(2, 1, 1);
@@ -249,7 +314,7 @@ public class TrowelGameTests implements FabricGameTest {
 		BlockPos bedrockAbs = helper.absolutePos(bedrockRel);
 
 		TrowelReplaceHandler.onBeforeBlockBreak(
-			helper.getLevel(), player, chestAbs, helper.getBlockState(chestRel), helper.getBlockEntity(chestRel)
+			helper.getLevel(), player, chestAbs, helper.getBlockState(chestRel), helper.getLevel().getBlockEntity(chestAbs)
 		);
 		TrowelReplaceHandler.onBeforeBlockBreak(
 			helper.getLevel(), player, bedrockAbs, helper.getBlockState(bedrockRel), null
@@ -262,7 +327,11 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void trowelHasMiningSpeedOnStoneDirtAndWood(GameTestHelper helper) {
 		ItemStack iron = new ItemStack(ModItems.IRON_TROWEL);
 		ItemStack diamond = new ItemStack(ModItems.DIAMOND_TROWEL);
@@ -278,7 +347,11 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void linkedChestDrawsFromBufferBeforeTopRow(GameTestHelper helper) {
 		BlockPos chestRel = new BlockPos(1, 1, 1);
 		BlockPos baseRel = new BlockPos(3, 1, 1);
@@ -286,7 +359,7 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.setBlock(chestRel, Blocks.CHEST);
 		helper.setBlock(baseRel, Blocks.STONE);
 
-		ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(chestRel);
+		ChestBlockEntity chest = (ChestBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(chestRel));
 		chest.setItem(0, new ItemStack(Items.STONE_BRICKS, 1)); // Top row palette (slot 0)
 		chest.setItem(9, new ItemStack(Items.STONE_BRICKS, 5)); // Buffer row (slot 9)
 
@@ -309,7 +382,11 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void linkedChestPaletteLockPreservesLastBlock(GameTestHelper helper) {
 		BlockPos chestRel = new BlockPos(1, 1, 1);
 		BlockPos baseRel = new BlockPos(3, 1, 1);
@@ -317,7 +394,7 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.setBlock(chestRel, Blocks.CHEST);
 		helper.setBlock(baseRel, Blocks.STONE);
 
-		ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(chestRel);
+		ChestBlockEntity chest = (ChestBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(chestRel));
 		chest.setItem(0, new ItemStack(Items.STONE_BRICKS, 1)); // Only 1 block left in top row, empty buffer!
 
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
@@ -338,7 +415,11 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void linkedChestBlocksPlacementOutOfRange(GameTestHelper helper) {
 		BlockPos baseRel = new BlockPos(1, 1, 1);
 		BlockPos placedRel = new BlockPos(1, 2, 1);
@@ -364,14 +445,18 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
+	//? if >=1.21.5 {
+	/*@GameTest
+	*///?} else {
 	@GameTest(template = EMPTY_STRUCTURE)
+	//?}
 	public void linkedChestWorksWithReplaceMode(GameTestHelper helper) {
 		BlockPos chestRel = new BlockPos(1, 1, 1);
 		BlockPos targetRel = new BlockPos(3, 1, 1);
 		helper.setBlock(chestRel, Blocks.CHEST);
 		helper.setBlock(targetRel, Blocks.STONE);
 
-		ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(chestRel);
+		ChestBlockEntity chest = (ChestBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(chestRel));
 		chest.setItem(0, new ItemStack(Items.COBBLESTONE, 1));
 		chest.setItem(9, new ItemStack(Items.COBBLESTONE, 4));
 
@@ -397,10 +482,18 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.succeed();
 	}
 
-	private static void assertRecipeResult(GameTestHelper helper, ResourceLocation recipeId, Item expectedItem) {
-		RecipeHolder<?> holder = helper.getLevel().getRecipeManager().byKey(recipeId).orElse(null);
-		helper.assertTrue(holder != null, "Recipe missing: " + recipeId);
+	private static void assertRecipeLoaded(GameTestHelper helper, String recipeName, Item expectedItem) {
+		//? if >=1.21.2 {
+		/*RecipeHolder<?> holder = helper.getLevel()
+			.recipeAccess()
+			.byKey(ResourceKey.create(Registries.RECIPE, AntonsTrowel.id(recipeName)))
+			.orElse(null);
+		helper.assertTrue(holder != null, "Recipe missing: " + recipeName);
+		*///?} else {
+		RecipeHolder<?> holder = helper.getLevel().getRecipeManager().byKey(AntonsTrowel.id(recipeName)).orElse(null);
+		helper.assertTrue(holder != null, "Recipe missing: " + recipeName);
 		ItemStack result = holder.value().getResultItem(helper.getLevel().registryAccess());
-		helper.assertTrue(result.is(expectedItem), "Recipe " + recipeId + " returned unexpected item: " + result);
+		helper.assertTrue(result.is(expectedItem), "Recipe " + recipeName + " returned unexpected item: " + result);
+		//?}
 	}
 }

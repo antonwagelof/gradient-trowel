@@ -4,6 +4,7 @@
 	"item.antons_trowel.diamond_trowel": "Diamantmurslev",
 	"item.antons_trowel.netherite_trowel": "Netheritmurslev",
 	"category.antons_trowel": "Gradient Trowel",
+	"key.category.antons_trowel.general": "Gradient Trowel",
 	"key.antons_trowel.cycle_preset": "Byt läge (Shift: Ersättningsläge)",
 	"preset.antons_trowel.random": "Slump",
 	"preset.antons_trowel.wall": "Vägg (Höjd + Noise)",
