@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
@@ -187,7 +188,7 @@ public final class TrowelLinkedStorage {
 	}
 
 	private static void notifyFail(Level level, Player player, Component message) {
-		player.displayClientMessage(message, true);
+		player.displayClientMessage(message.copy().withStyle(ChatFormatting.RED), true);
 		level.playSound(null, player.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 1.2F);
 	}
 }

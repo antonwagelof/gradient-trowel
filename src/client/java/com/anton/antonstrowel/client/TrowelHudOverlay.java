@@ -116,13 +116,12 @@ public final class TrowelHudOverlay {
 
 	private static Component buildCompactLine(Player player, TrowelItem trowelItem, TrowelConfig config) {
 		MutableComponent line = Component.empty();
-		Component separator = Component.literal(" • ").withStyle(ChatFormatting.DARK_GRAY);
+		Component separator = Component.literal(" • ").withStyle(ChatFormatting.GRAY);
 
 		String shortModeKey = config.preset() == TrowelPreset.WALL
 			? "hud.antons_trowel.mode_wall"
 			: "hud.antons_trowel.mode_random";
-		ChatFormatting modeColor = config.preset() == TrowelPreset.WALL ? ChatFormatting.AQUA : ChatFormatting.WHITE;
-		line.append(Component.translatable(shortModeKey).withStyle(modeColor));
+		line.append(Component.translatable(shortModeKey).withStyle(ChatFormatting.WHITE));
 
 		if (config.preset().usesHeightBounds()) {
 			line.append(separator);
@@ -131,7 +130,7 @@ public final class TrowelHudOverlay {
 					.withStyle(ChatFormatting.YELLOW));
 			} else if (config.hasHeightBounds()) {
 				line.append(Component.translatable("hud.antons_trowel.height_range", config.yMin(), config.yMax())
-					.withStyle(ChatFormatting.GRAY));
+					.withStyle(ChatFormatting.WHITE));
 			} else {
 				line.append(Component.translatable("hud.antons_trowel.height_unset")
 					.withStyle(ChatFormatting.YELLOW));
@@ -140,7 +139,7 @@ public final class TrowelHudOverlay {
 
 		if (config.replaceMode()) {
 			line.append(separator);
-			line.append(Component.translatable("hud.antons_trowel.replace_on").withStyle(ChatFormatting.GREEN));
+			line.append(Component.translatable("hud.antons_trowel.replace_on").withStyle(ChatFormatting.WHITE));
 		}
 
 		if (config.linkedChest().isPresent()) {
@@ -154,7 +153,7 @@ public final class TrowelHudOverlay {
 				boolean inRange = dist <= maxRange;
 				line.append(
 					Component.translatable("hud.antons_trowel.linked_distance", dist, maxRange)
-						.withStyle(inRange ? ChatFormatting.GOLD : ChatFormatting.RED)
+						.withStyle(inRange ? ChatFormatting.WHITE : ChatFormatting.RED)
 				);
 			}
 		}
