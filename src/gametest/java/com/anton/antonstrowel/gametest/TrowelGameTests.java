@@ -8,9 +8,11 @@ import com.anton.antonstrowel.registry.ModDataComponents;
 import com.anton.antonstrowel.registry.ModItems;
 import com.anton.antonstrowel.util.TrowelBlockSelector;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -32,6 +34,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -157,7 +160,7 @@ public class TrowelGameTests implements FabricGameTest {
 		BlockPos origin = helper.absolutePos(new BlockPos(0, 1, 0));
 		int yMin = origin.getY();
 		int yMax = yMin + 12;
-		TrowelConfig wallConfig = new TrowelConfig(TrowelPreset.WALL, yMin, yMax, false, 1337, false);
+		TrowelConfig wallConfig = new TrowelConfig(TrowelPreset.WALL, yMin, yMax, false, 1337, false, Optional.empty());
 
 		int bottomSum = 0;
 		int topSum = 0;
@@ -271,6 +274,125 @@ public class TrowelGameTests implements FabricGameTest {
 			diamond.getDestroySpeed(Blocks.STONE.defaultBlockState()) > iron.getDestroySpeed(Blocks.STONE.defaultBlockState()),
 			"diamond trowel should mine faster than iron trowel"
 		);
+
+		helper.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void linkedChestDrawsFromBufferBeforeTopRow(GameTestHelper helper) {
+		BlockPos chestRel = new BlockPos(1, 1, 1);
+		BlockPos baseRel = new BlockPos(3, 1, 1);
+		BlockPos placedRel = new BlockPos(3, 2, 1);
+		helper.setBlock(chestRel, Blocks.CHEST);
+		helper.setBlock(baseRel, Blocks.STONE);
+
+		ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(chestRel);
+		chest.setItem(0, new ItemStack(Items.STONE_BRICKS, 1)); // Top row palette (slot 0)
+		chest.setItem(9, new ItemStack(Items.STONE_BRICKS, 5)); // Buffer row (slot 9)
+
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		ItemStack trowel = new ItemStack(ModItems.IRON_TROWEL);
+		GlobalPos chestGlobal = GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(chestRel));
+		trowel.set(ModDataComponents.TROWEL_CONFIG, TrowelConfig.DEFAULT.withLinkedChest(chestGlobal));
+		player.setItemInHand(InteractionHand.MAIN_HAND, trowel);
+
+		BlockPos baseAbs = helper.absolutePos(baseRel);
+		BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(baseAbs), Direction.UP, baseAbs, false);
+		InteractionResult result = trowel.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+
+		helper.assertTrue(result.consumesAction(), "Expected linked placement to succeed");
+		helper.assertBlockPresent(Blocks.STONE_BRICKS, placedRel);
+		helper.assertValueEqual(chest.getItem(0).getCount(), 1, "top row palette slot unchanged");
+		helper.assertValueEqual(chest.getItem(9).getCount(), 4, "buffer slot consumed 1");
+		helper.assertValueEqual(trowel.getDamageValue(), 1, "trowel durability consumed");
+
+		helper.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void linkedChestPaletteLockPreservesLastBlock(GameTestHelper helper) {
+		BlockPos chestRel = new BlockPos(1, 1, 1);
+		BlockPos baseRel = new BlockPos(3, 1, 1);
+		BlockPos placedRel = new BlockPos(3, 2, 1);
+		helper.setBlock(chestRel, Blocks.CHEST);
+		helper.setBlock(baseRel, Blocks.STONE);
+
+		ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(chestRel);
+		chest.setItem(0, new ItemStack(Items.STONE_BRICKS, 1)); // Only 1 block left in top row, empty buffer!
+
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		ItemStack trowel = new ItemStack(ModItems.IRON_TROWEL);
+		GlobalPos chestGlobal = GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(chestRel));
+		trowel.set(ModDataComponents.TROWEL_CONFIG, TrowelConfig.DEFAULT.withLinkedChest(chestGlobal));
+		player.setItemInHand(InteractionHand.MAIN_HAND, trowel);
+
+		BlockPos baseAbs = helper.absolutePos(baseRel);
+		BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(baseAbs), Direction.UP, baseAbs, false);
+		InteractionResult result = trowel.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+
+		helper.assertFalse(result.consumesAction(), "Expected palette lock to block placement when only 1 block remains");
+		helper.assertBlockPresent(Blocks.AIR, placedRel);
+		helper.assertValueEqual(chest.getItem(0).getCount(), 1, "last palette block must remain locked");
+		helper.assertValueEqual(trowel.getDamageValue(), 0, "no durability lost when blocked");
+
+		helper.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void linkedChestBlocksPlacementOutOfRange(GameTestHelper helper) {
+		BlockPos baseRel = new BlockPos(1, 1, 1);
+		BlockPos placedRel = new BlockPos(1, 2, 1);
+		helper.setBlock(baseRel, Blocks.STONE);
+
+		// Iron Trowel max range is 16 blocks -> link a chest 30 blocks away
+		BlockPos farChestAbs = helper.absolutePos(baseRel).offset(30, 0, 0);
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		ItemStack trowel = new ItemStack(ModItems.IRON_TROWEL);
+		trowel.set(
+			ModDataComponents.TROWEL_CONFIG,
+			TrowelConfig.DEFAULT.withLinkedChest(GlobalPos.of(helper.getLevel().dimension(), farChestAbs))
+		);
+		player.setItemInHand(InteractionHand.MAIN_HAND, trowel);
+
+		BlockPos baseAbs = helper.absolutePos(baseRel);
+		BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(baseAbs), Direction.UP, baseAbs, false);
+		InteractionResult result = trowel.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit));
+
+		helper.assertFalse(result.consumesAction(), "Expected out-of-range linked chest to block placement");
+		helper.assertBlockPresent(Blocks.AIR, placedRel);
+
+		helper.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void linkedChestWorksWithReplaceMode(GameTestHelper helper) {
+		BlockPos chestRel = new BlockPos(1, 1, 1);
+		BlockPos targetRel = new BlockPos(3, 1, 1);
+		helper.setBlock(chestRel, Blocks.CHEST);
+		helper.setBlock(targetRel, Blocks.STONE);
+
+		ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(chestRel);
+		chest.setItem(0, new ItemStack(Items.COBBLESTONE, 1));
+		chest.setItem(9, new ItemStack(Items.COBBLESTONE, 4));
+
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		ItemStack trowel = new ItemStack(ModItems.DIAMOND_TROWEL);
+		GlobalPos chestGlobal = GlobalPos.of(helper.getLevel().dimension(), helper.absolutePos(chestRel));
+		trowel.set(
+			ModDataComponents.TROWEL_CONFIG,
+			TrowelConfig.DEFAULT.withLinkedChest(chestGlobal).withToggledReplaceMode()
+		);
+		player.setItemInHand(InteractionHand.MAIN_HAND, trowel);
+
+		BlockPos targetAbs = helper.absolutePos(targetRel);
+		TrowelReplaceHandler.onBeforeBlockBreak(
+			helper.getLevel(), player, targetAbs, helper.getBlockState(targetRel), null
+		);
+
+		helper.assertBlockPresent(Blocks.COBBLESTONE, targetRel);
+		helper.assertValueEqual(chest.getItem(0).getCount(), 1, "top row palette preserved on replace");
+		helper.assertValueEqual(chest.getItem(9).getCount(), 3, "buffer consumed 1 on replace");
+		helper.assertValueEqual(trowel.getDamageValue(), 1, "durability consumed on linked replace");
 
 		helper.succeed();
 	}

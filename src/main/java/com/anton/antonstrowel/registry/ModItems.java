@@ -12,22 +12,22 @@ import net.minecraft.world.item.Tiers;
 public final class ModItems {
 	public static final Item IRON_TROWEL = registerItem(
 		"iron_trowel",
-		new TrowelItem(Tiers.IRON, new Item.Properties())
+		new TrowelItem(Tiers.IRON, 16, new Item.Properties())
 	);
 
 	public static final Item GOLDEN_TROWEL = registerItem(
 		"golden_trowel",
-		new TrowelItem(Tiers.GOLD, new Item.Properties())
+		new TrowelItem(Tiers.GOLD, 24, new Item.Properties())
 	);
 
 	public static final Item DIAMOND_TROWEL = registerItem(
 		"diamond_trowel",
-		new TrowelItem(Tiers.DIAMOND, new Item.Properties())
+		new TrowelItem(Tiers.DIAMOND, 48, new Item.Properties())
 	);
 
 	public static final Item NETHERITE_TROWEL = registerItem(
 		"netherite_trowel",
-		new TrowelItem(Tiers.NETHERITE, new Item.Properties().fireResistant())
+		new TrowelItem(Tiers.NETHERITE, 96, new Item.Properties().fireResistant())
 	);
 
 	private ModItems() {

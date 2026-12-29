@@ -3,12 +3,16 @@ package com.anton.antonstrowel.item;
 import com.anton.antonstrowel.config.TrowelConfig;
 import com.anton.antonstrowel.registry.ModDataComponents;
 import com.anton.antonstrowel.util.TrowelBlockSelector;
+import com.anton.antonstrowel.util.TrowelLinkedStorage;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,8 +32,15 @@ import net.minecraft.world.phys.BlockHitResult;
 public class TrowelItem extends TieredItem {
 	private static final float TROWEL_MINING_SPEED_MULTIPLIER = 0.60F;
 
-	public TrowelItem(Tier tier, Properties properties) {
+	private final int linkRange;
+
+	public TrowelItem(Tier tier, int linkRange, Properties properties) {
 		super(tier, properties.component(DataComponents.TOOL, createToolProperties(tier)));
+		this.linkRange = linkRange;
+	}
+
+	public int getLinkRange() {
+		return this.linkRange;
 	}
 
 	private static Tool createToolProperties(Tier tier) {
@@ -56,13 +67,38 @@ public class TrowelItem extends TieredItem {
 		ItemStack trowelStack = context.getItemInHand();
 		TrowelConfig config = trowelStack.getOrDefault(ModDataComponents.TROWEL_CONFIG, TrowelConfig.DEFAULT);
 		Level level = context.getLevel();
+		BlockPos clickedPos = context.getClickedPos();
 
-		// Shift + högerklick markerar botten (Y_min) och topp (Y_max) för Vägg-läget
+		// 1. Shift + högerklick på Chest / Barrel / Shulker Box länkar eller avlänkar kistan
+		if (player.isShiftKeyDown() && TrowelLinkedStorage.isLinkableContainer(level, clickedPos)) {
+			if (level.isClientSide()) {
+				return InteractionResult.SUCCESS;
+			}
+			GlobalPos target = GlobalPos.of(level.dimension(), clickedPos);
+			if (config.linkedChest().isPresent() && config.linkedChest().get().equals(target)) {
+				trowelStack.set(ModDataComponents.TROWEL_CONFIG, config.withoutLinkedChest());
+				level.playSound(null, clickedPos, SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.BLOCKS, 0.7F, 1.0F);
+				player.displayClientMessage(Component.translatable("message.antons_trowel.unlinked"), true);
+			} else {
+				trowelStack.set(ModDataComponents.TROWEL_CONFIG, config.withLinkedChest(target));
+				level.playSound(null, clickedPos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.BLOCKS, 1.0F, 1.0F);
+				player.displayClientMessage(
+					Component.translatable(
+						"message.antons_trowel.linked",
+						clickedPos.getX(), clickedPos.getY(), clickedPos.getZ(), this.linkRange
+					),
+					true
+				);
+			}
+			return InteractionResult.SUCCESS;
+		}
+
+		// 2. Shift + högerklick på vanligt block markerar botten (Y_min) och topp (Y_max) i Vägg-läget
 		if (player.isShiftKeyDown() && config.preset().usesHeightBounds()) {
 			if (level.isClientSide()) {
 				return InteractionResult.SUCCESS;
 			}
-			int clickedY = context.getClickedPos().getY();
+			int clickedY = clickedPos.getY();
 			TrowelConfig updated = config.withMarkedY(clickedY);
 			trowelStack.set(ModDataComponents.TROWEL_CONFIG, updated);
 
@@ -80,6 +116,54 @@ public class TrowelItem extends TieredItem {
 			return InteractionResult.SUCCESS;
 		}
 
+		BlockPos targetPos = clickedPos.relative(context.getClickedFace());
+		BlockHitResult hitResult = new BlockHitResult(
+			context.getClickLocation(),
+			context.getClickedFace(),
+			clickedPos,
+			context.isInside()
+		);
+
+		// 3. Om troweln är länkad: använd ENDAST den länkade kistans översta rad + buffer
+		if (config.isLinked()) {
+			if (level.isClientSide()) {
+				return InteractionResult.SUCCESS;
+			}
+			TrowelLinkedStorage.LinkedAccess access = TrowelLinkedStorage.resolve(
+				level, player, trowelStack, config, targetPos, this.linkRange
+			);
+			if (access == null) {
+				return InteractionResult.FAIL;
+			}
+
+			ItemStack chosenPaletteStack = TrowelBlockSelector.selectStack(level, targetPos, access.palette(), config);
+			if (!(chosenPaletteStack.getItem() instanceof BlockItem blockItem)) {
+				return InteractionResult.PASS;
+			}
+
+			boolean placed = TrowelLinkedStorage.extractAndRun(
+				level,
+				player,
+				access.container(),
+				chosenPaletteStack,
+				() -> {
+					// Skicka en kopia med count=1 till BlockItem#place så den inte rör kistan direkt
+					ItemStack placementCopy = chosenPaletteStack.copyWithCount(1);
+					BlockPlaceContext placeContext = new BlockPlaceContext(player, context.getHand(), placementCopy, hitResult);
+					return blockItem.place(placeContext).consumesAction();
+				}
+			);
+
+			if (placed) {
+				if (!player.hasInfiniteMaterials()) {
+					trowelStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(context.getHand()));
+				}
+				return InteractionResult.CONSUME;
+			}
+			return InteractionResult.FAIL;
+		}
+
+		// 4. Olänkad trowel: använd hotbaren (slot 0–8) precis som tidigare
 		List<ItemStack> candidates = collectHotbarBlockStacks(player.getInventory());
 		if (candidates.isEmpty()) {
 			return InteractionResult.PASS;
@@ -89,18 +173,11 @@ public class TrowelItem extends TieredItem {
 			return InteractionResult.SUCCESS;
 		}
 
-		BlockPos targetPos = context.getClickedPos().relative(context.getClickedFace());
 		ItemStack chosenStack = TrowelBlockSelector.selectStack(level, targetPos, candidates, config);
 		if (!(chosenStack.getItem() instanceof BlockItem blockItem)) {
 			return InteractionResult.PASS;
 		}
 
-		BlockHitResult hitResult = new BlockHitResult(
-			context.getClickLocation(),
-			context.getClickedFace(),
-			context.getClickedPos(),
-			context.isInside()
-		);
 		BlockPlaceContext placeContext = new BlockPlaceContext(
 			player,
 			context.getHand(),
@@ -129,6 +206,16 @@ public class TrowelItem extends TieredItem {
 			config.replaceMode() ? "tooltip.antons_trowel.on" : "tooltip.antons_trowel.off"
 		).withStyle(config.replaceMode() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
 		tooltip.add(Component.translatable("tooltip.antons_trowel.replace_mode", replaceState).withStyle(ChatFormatting.GRAY));
+
+		config.linkedChest().ifPresent(linked -> {
+			BlockPos pos = linked.pos();
+			tooltip.add(
+				Component.translatable(
+					"tooltip.antons_trowel.linked_chest",
+					pos.getX(), pos.getY(), pos.getZ(), this.linkRange
+				).withStyle(ChatFormatting.GOLD)
+			);
+		});
 
 		if (config.preset().usesHeightBounds() && config.hasHeightBounds()) {
 			tooltip.add(
