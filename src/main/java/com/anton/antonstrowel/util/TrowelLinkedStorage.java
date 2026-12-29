@@ -188,7 +188,7 @@ public final class TrowelLinkedStorage {
 	}
 
 	private static void notifyFail(Level level, Player player, Component message) {
-		player.displayClientMessage(message.copy().withStyle(ChatFormatting.RED), true);
+		player.displayClientMessage(message.copy().withStyle(ChatFormatting.WHITE), true);
 		level.playSound(null, player.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.5F, 1.2F);
 	}
 }
