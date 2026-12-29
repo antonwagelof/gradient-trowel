@@ -18,6 +18,8 @@ public class AntonsTrowelClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		TrowelHudOverlay.register();
+
 		cyclePresetKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
 			"key.antons_trowel.cycle_preset",
 			InputConstants.Type.KEYSYM,

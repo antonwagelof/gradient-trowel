@@ -65,10 +65,24 @@ public final class ModNetworking {
 		trowelStack.set(ModDataComponents.TROWEL_CONFIG, updated);
 
 		Component presetName = Component.translatable(updated.preset().translationKey());
-		player.displayClientMessage(
-			Component.translatable("message.antons_trowel.preset_selected", presetName),
-			true
-		);
+		if (updated.preset().usesHeightBounds()) {
+			if (updated.hasHeightBounds()) {
+				player.displayClientMessage(
+					Component.translatable("message.antons_trowel.preset_selected_height", presetName, updated.yMin(), updated.yMax()),
+					true
+				);
+			} else {
+				player.displayClientMessage(
+					Component.translatable("message.antons_trowel.preset_selected_no_height", presetName),
+					true
+				);
+			}
+		} else {
+			player.displayClientMessage(
+				Component.translatable("message.antons_trowel.preset_selected", presetName),
+				true
+			);
+		}
 	}
 
 	private static void handleToggleReplace(ServerPlayer player) {
