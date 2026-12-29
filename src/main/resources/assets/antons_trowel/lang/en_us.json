@@ -10,6 +10,8 @@
 	"message.antons_trowel.preset_selected": "Trowel Mode: %s",
 	"message.antons_trowel.preset_selected_height": "Trowel Mode: %s (Y: %s → %s)",
 	"message.antons_trowel.preset_selected_no_height": "Trowel Mode: %s (no height set – Shift-click bottom & top)",
+	"hud.antons_trowel.mode_random": "Random",
+	"hud.antons_trowel.mode_wall": "Wall",
 	"hud.antons_trowel.height_range": "Y: %s→%s",
 	"hud.antons_trowel.height_pending": "Y: %s→?",
 	"hud.antons_trowel.height_unset": "Y: Not set",

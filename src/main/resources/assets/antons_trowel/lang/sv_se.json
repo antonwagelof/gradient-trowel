@@ -10,6 +10,8 @@
 	"message.antons_trowel.preset_selected": "Murslevsläge: %s",
 	"message.antons_trowel.preset_selected_height": "Murslevsläge: %s (Y: %s → %s)",
 	"message.antons_trowel.preset_selected_no_height": "Murslevsläge: %s (ingen höjd satt – Shift-klicka botten & topp)",
+	"hud.antons_trowel.mode_random": "Slump",
+	"hud.antons_trowel.mode_wall": "Vägg",
 	"hud.antons_trowel.height_range": "Y: %s→%s",
 	"hud.antons_trowel.height_pending": "Y: %s→?",
 	"hud.antons_trowel.height_unset": "Y: Ej satt",
