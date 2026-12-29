@@ -3,7 +3,7 @@
 	"item.antons_trowel.golden_trowel": "Golden Trowel",
 	"item.antons_trowel.diamond_trowel": "Diamond Trowel",
 	"item.antons_trowel.netherite_trowel": "Netherite Trowel",
-	"category.antons_trowel": "Anton's Trowel",
+	"category.antons_trowel": "Gradient Trowel",
 	"key.antons_trowel.cycle_preset": "Switch Mode (Shift: Replace Mode)",
 	"preset.antons_trowel.random": "Random",
 	"preset.antons_trowel.wall": "Wall (Gradient + Noise)",
