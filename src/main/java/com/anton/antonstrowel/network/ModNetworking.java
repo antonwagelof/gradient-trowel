@@ -29,12 +29,28 @@ public final class ModNetworking {
 		}
 	}
 
+	public record ToggleReplacePayload() implements CustomPacketPayload {
+		public static final Type<ToggleReplacePayload> TYPE = new Type<>(AntonsTrowel.id("toggle_replace"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, ToggleReplacePayload> STREAM_CODEC =
+			StreamCodec.unit(new ToggleReplacePayload());
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
 		// 1.21.1-regel: Registrera alltid PayloadTypeRegistry FÖRE ServerPlayNetworking receiver
 		PayloadTypeRegistry.playC2S().register(CyclePresetPayload.TYPE, CyclePresetPayload.STREAM_CODEC);
+		PayloadTypeRegistry.playC2S().register(ToggleReplacePayload.TYPE, ToggleReplacePayload.STREAM_CODEC);
 
 		ServerPlayNetworking.registerGlobalReceiver(CyclePresetPayload.TYPE, (payload, context) ->
 			context.server().execute(() -> handleCyclePreset(context.player()))
+		);
+
+		ServerPlayNetworking.registerGlobalReceiver(ToggleReplacePayload.TYPE, (payload, context) ->
+			context.server().execute(() -> handleToggleReplace(context.player()))
 		);
 	}
 
@@ -53,6 +69,22 @@ public final class ModNetworking {
 			Component.translatable("message.antons_trowel.preset_selected", presetName),
 			true
 		);
+	}
+
+	private static void handleToggleReplace(ServerPlayer player) {
+		ItemStack trowelStack = findHeldTrowel(player);
+		if (trowelStack.isEmpty()) {
+			return;
+		}
+
+		TrowelConfig current = trowelStack.getOrDefault(ModDataComponents.TROWEL_CONFIG, TrowelConfig.DEFAULT);
+		TrowelConfig updated = current.withToggledReplaceMode();
+		trowelStack.set(ModDataComponents.TROWEL_CONFIG, updated);
+
+		String key = updated.replaceMode()
+			? "message.antons_trowel.replace_on"
+			: "message.antons_trowel.replace_off";
+		player.displayClientMessage(Component.translatable(key), true);
 	}
 
 	private static ItemStack findHeldTrowel(ServerPlayer player) {

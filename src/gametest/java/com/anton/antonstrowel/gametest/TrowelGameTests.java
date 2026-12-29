@@ -3,6 +3,7 @@ package com.anton.antonstrowel.gametest;
 import com.anton.antonstrowel.AntonsTrowel;
 import com.anton.antonstrowel.config.TrowelConfig;
 import com.anton.antonstrowel.config.TrowelPreset;
+import com.anton.antonstrowel.event.TrowelReplaceHandler;
 import com.anton.antonstrowel.registry.ModDataComponents;
 import com.anton.antonstrowel.registry.ModItems;
 import com.anton.antonstrowel.util.TrowelBlockSelector;
@@ -30,6 +31,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -154,7 +157,7 @@ public class TrowelGameTests implements FabricGameTest {
 		BlockPos origin = helper.absolutePos(new BlockPos(0, 1, 0));
 		int yMin = origin.getY();
 		int yMax = yMin + 12;
-		TrowelConfig wallConfig = new TrowelConfig(TrowelPreset.WALL, yMin, yMax, false, 1337);
+		TrowelConfig wallConfig = new TrowelConfig(TrowelPreset.WALL, yMin, yMax, false, 1337, false);
 
 		int bottomSum = 0;
 		int topSum = 0;
@@ -191,6 +194,82 @@ public class TrowelGameTests implements FabricGameTest {
 		helper.assertTrue(
 			trowel.get(ModDataComponents.TROWEL_CONFIG).preset() == TrowelPreset.RANDOM,
 			"Next preset after WALL must wrap back to RANDOM"
+		);
+
+		helper.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void replaceModeSwapsBlockAndPreservesOrientation(GameTestHelper helper) {
+		BlockPos relPos = new BlockPos(1, 1, 1);
+		BlockState horizontalOakLog = Blocks.OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+		helper.setBlock(relPos, horizontalOakLog);
+
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		ItemStack trowel = new ItemStack(ModItems.IRON_TROWEL);
+		trowel.set(ModDataComponents.TROWEL_CONFIG, TrowelConfig.DEFAULT.withToggledReplaceMode());
+		player.setItemInHand(InteractionHand.MAIN_HAND, trowel);
+		player.getInventory().setItem(1, new ItemStack(Items.SPRUCE_LOG, 10));
+
+		BlockPos absPos = helper.absolutePos(relPos);
+		boolean allowVanillaBreak = TrowelReplaceHandler.onBeforeBlockBreak(
+			helper.getLevel(), player, absPos, helper.getBlockState(relPos), null
+		);
+
+		helper.assertFalse(allowVanillaBreak, "Replace handler should cancel vanilla break after replacing");
+		BlockState after = helper.getBlockState(relPos);
+		helper.assertTrue(after.is(Blocks.SPRUCE_LOG), "Expected OAK_LOG to be replaced by SPRUCE_LOG, got: " + after);
+		helper.assertTrue(
+			after.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.X,
+			"Expected X axis orientation to be preserved"
+		);
+		helper.assertValueEqual(player.getInventory().getItem(1).getCount(), 9, "replacement block consumed");
+		helper.assertValueEqual(trowel.getDamageValue(), 1, "trowel durability consumed on replace");
+
+		helper.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void replaceModeProtectsChestsAndBedrock(GameTestHelper helper) {
+		BlockPos chestRel = new BlockPos(1, 1, 1);
+		BlockPos bedrockRel = new BlockPos(2, 1, 1);
+		helper.setBlock(chestRel, Blocks.CHEST);
+		helper.setBlock(bedrockRel, Blocks.BEDROCK);
+
+		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		ItemStack trowel = new ItemStack(ModItems.DIAMOND_TROWEL);
+		trowel.set(ModDataComponents.TROWEL_CONFIG, TrowelConfig.DEFAULT.withToggledReplaceMode());
+		player.setItemInHand(InteractionHand.MAIN_HAND, trowel);
+		player.getInventory().setItem(1, new ItemStack(Items.STONE, 10));
+
+		BlockPos chestAbs = helper.absolutePos(chestRel);
+		BlockPos bedrockAbs = helper.absolutePos(bedrockRel);
+
+		TrowelReplaceHandler.onBeforeBlockBreak(
+			helper.getLevel(), player, chestAbs, helper.getBlockState(chestRel), helper.getBlockEntity(chestRel)
+		);
+		TrowelReplaceHandler.onBeforeBlockBreak(
+			helper.getLevel(), player, bedrockAbs, helper.getBlockState(bedrockRel), null
+		);
+
+		helper.assertBlockPresent(Blocks.CHEST, chestRel);
+		helper.assertBlockPresent(Blocks.BEDROCK, bedrockRel);
+		helper.assertValueEqual(trowel.getDamageValue(), 0, "no durability lost on protected blocks");
+
+		helper.succeed();
+	}
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void trowelHasMiningSpeedOnStoneDirtAndWood(GameTestHelper helper) {
+		ItemStack iron = new ItemStack(ModItems.IRON_TROWEL);
+		ItemStack diamond = new ItemStack(ModItems.DIAMOND_TROWEL);
+
+		helper.assertTrue(iron.getDestroySpeed(Blocks.STONE.defaultBlockState()) > 3.0F, "iron trowel mines stone faster");
+		helper.assertTrue(iron.getDestroySpeed(Blocks.DIRT.defaultBlockState()) > 3.0F, "iron trowel mines dirt faster");
+		helper.assertTrue(iron.getDestroySpeed(Blocks.OAK_PLANKS.defaultBlockState()) > 3.0F, "iron trowel mines wood faster");
+		helper.assertTrue(
+			diamond.getDestroySpeed(Blocks.STONE.defaultBlockState()) > iron.getDestroySpeed(Blocks.STONE.defaultBlockState()),
+			"diamond trowel should mine faster than iron trowel"
 		);
 
 		helper.succeed();

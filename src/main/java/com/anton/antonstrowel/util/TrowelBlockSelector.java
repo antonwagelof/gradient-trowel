@@ -2,10 +2,13 @@ package com.anton.antonstrowel.util;
 
 import com.anton.antonstrowel.config.TrowelConfig;
 import com.anton.antonstrowel.config.TrowelPreset;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 public final class TrowelBlockSelector {
 	private TrowelBlockSelector() {
@@ -49,6 +52,37 @@ public final class TrowelBlockSelector {
 		double t = clamp01(baseT + (nVal - 0.5) * preset.noiseStrength() * 1.4 + dither);
 		int index = Math.min(candidates.size() - 1, (int) Math.floor(t * candidates.size()));
 		return candidates.get(index);
+	}
+
+	/**
+	 * Väljer ersättningsblock för Ersättningsläge.
+	 * Returnerar ItemStack.EMPTY om inget byte behövs (t.ex. om målblocket redan är samma blocktyp).
+	 */
+	public static ItemStack selectReplacementStack(
+		Level level,
+		BlockPos pos,
+		BlockState oldState,
+		List<ItemStack> candidates,
+		TrowelConfig config
+	) {
+		if (config.preset() == TrowelPreset.RANDOM) {
+			List<ItemStack> different = new ArrayList<>();
+			for (ItemStack stack : candidates) {
+				if (stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() != oldState.getBlock()) {
+					different.add(stack);
+				}
+			}
+			if (different.isEmpty()) {
+				return ItemStack.EMPTY;
+			}
+			return different.get(level.getRandom().nextInt(different.size()));
+		}
+
+		ItemStack chosen = selectStack(level, pos, candidates, config);
+		if (chosen.getItem() instanceof BlockItem blockItem && blockItem.getBlock() == oldState.getBlock()) {
+			return ItemStack.EMPTY;
+		}
+		return chosen;
 	}
 
 	private static double clamp01(double value) {

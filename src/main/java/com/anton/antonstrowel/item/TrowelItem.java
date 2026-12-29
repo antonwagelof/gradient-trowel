@@ -7,7 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,14 +19,31 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class TrowelItem extends TieredItem {
+	private static final float TROWEL_MINING_SPEED_MULTIPLIER = 0.60F;
+
 	public TrowelItem(Tier tier, Properties properties) {
-		super(tier, properties);
+		super(tier, properties.component(DataComponents.TOOL, createToolProperties(tier)));
+	}
+
+	private static Tool createToolProperties(Tier tier) {
+		float speed = tier.getSpeed() * TROWEL_MINING_SPEED_MULTIPLIER;
+		return new Tool(
+			List.of(
+				Tool.Rule.deniesDrops(tier.getIncorrectBlocksForDrops()),
+				Tool.Rule.minesAndDrops(BlockTags.MINEABLE_WITH_PICKAXE, speed),
+				Tool.Rule.minesAndDrops(BlockTags.MINEABLE_WITH_SHOVEL, speed),
+				Tool.Rule.minesAndDrops(BlockTags.MINEABLE_WITH_AXE, speed)
+			),
+			1.0F,
+			1
+		);
 	}
 
 	@Override
@@ -38,7 +57,7 @@ public class TrowelItem extends TieredItem {
 		TrowelConfig config = trowelStack.getOrDefault(ModDataComponents.TROWEL_CONFIG, TrowelConfig.DEFAULT);
 		Level level = context.getLevel();
 
-		// Shift + högerklick markerar botten (Y_min) och topp (Y_max) för Borgmur & Tak
+		// Shift + högerklick markerar botten (Y_min) och topp (Y_max) för Vägg-läget
 		if (player.isShiftKeyDown() && config.preset().usesHeightBounds()) {
 			if (level.isClientSide()) {
 				return InteractionResult.SUCCESS;
@@ -106,6 +125,11 @@ public class TrowelItem extends TieredItem {
 		Component presetName = Component.translatable(config.preset().translationKey()).withStyle(ChatFormatting.AQUA);
 		tooltip.add(Component.translatable("tooltip.antons_trowel.preset", presetName).withStyle(ChatFormatting.GRAY));
 
+		Component replaceState = Component.translatable(
+			config.replaceMode() ? "tooltip.antons_trowel.on" : "tooltip.antons_trowel.off"
+		).withStyle(config.replaceMode() ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
+		tooltip.add(Component.translatable("tooltip.antons_trowel.replace_mode", replaceState).withStyle(ChatFormatting.GRAY));
+
 		if (config.preset().usesHeightBounds() && config.hasHeightBounds()) {
 			tooltip.add(
 				Component.translatable("tooltip.antons_trowel.height_range", config.yMin(), config.yMax())
@@ -115,7 +139,7 @@ public class TrowelItem extends TieredItem {
 		tooltip.add(Component.translatable("tooltip.antons_trowel.cycle_hint").withStyle(ChatFormatting.DARK_GRAY));
 	}
 
-	private static List<ItemStack> collectHotbarBlockStacks(Inventory inventory) {
+	public static List<ItemStack> collectHotbarBlockStacks(Inventory inventory) {
 		List<ItemStack> result = new ArrayList<>();
 		int hotbarSize = Inventory.getSelectionSize(); // Slot 0–8
 		for (int slot = 0; slot < hotbarSize; slot++) {

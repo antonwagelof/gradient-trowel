@@ -1,5 +1,6 @@
 package com.anton.antonstrowel;
 
+import com.anton.antonstrowel.event.TrowelReplaceHandler;
 import com.anton.antonstrowel.network.ModNetworking;
 import com.anton.antonstrowel.registry.ModDataComponents;
 import com.anton.antonstrowel.registry.ModItems;
@@ -17,6 +18,7 @@ public class AntonsTrowel implements ModInitializer {
 		ModDataComponents.register();
 		ModItems.register();
 		ModNetworking.register();
+		TrowelReplaceHandler.register();
 		LOGGER.info("Anton's Trowel initialized!");
 	}
 

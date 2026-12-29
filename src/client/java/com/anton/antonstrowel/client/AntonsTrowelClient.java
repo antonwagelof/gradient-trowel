@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import org.lwjgl.glfw.GLFW;
@@ -28,7 +29,11 @@ public class AntonsTrowelClient implements ClientModInitializer {
 			while (cyclePresetKey.consumeClick()) {
 				Player player = client.player;
 				if (player != null && isHoldingTrowel(player)) {
-					ClientPlayNetworking.send(new ModNetworking.CyclePresetPayload());
+					if (Screen.hasShiftDown()) {
+						ClientPlayNetworking.send(new ModNetworking.ToggleReplacePayload());
+					} else {
+						ClientPlayNetworking.send(new ModNetworking.CyclePresetPayload());
+					}
 				}
 			}
 		});

@@ -4,13 +4,20 @@
 	"item.antons_trowel.diamond_trowel": "Diamantmurslev",
 	"item.antons_trowel.netherite_trowel": "Netheritmurslev",
 	"category.antons_trowel": "Anton's Trowel",
-	"key.antons_trowel.cycle_preset": "Byt murslevsläge",
+	"key.antons_trowel.cycle_preset": "Byt läge (Shift: Ersättningsläge)",
 	"preset.antons_trowel.random": "Slump",
 	"preset.antons_trowel.wall": "Vägg (Höjd + Noise)",
 	"message.antons_trowel.preset_selected": "Murslevsläge: %s",
+	"message.antons_trowel.replace_on": "Ersättningsläge: PÅ (bryt block för att byta ut)",
+	"message.antons_trowel.replace_off": "Ersättningsläge: AV",
+	"message.antons_trowel.cannot_replace": "Kan inte ersätta det här blocket",
+	"message.antons_trowel.no_blocks": "Inga byggblock i hotbaren",
 	"message.antons_trowel.marked_bottom": "Bottenhöjd satt: Y = %s (Shift-klicka toppen härnäst)",
 	"message.antons_trowel.marked_range": "Vägggradient satt: Y = %s till %s",
 	"tooltip.antons_trowel.preset": "Läge: %s",
+	"tooltip.antons_trowel.replace_mode": "Ersättningsläge: %s",
+	"tooltip.antons_trowel.on": "PÅ",
+	"tooltip.antons_trowel.off": "AV",
 	"tooltip.antons_trowel.height_range": "Höjd: Y %s – %s",
-	"tooltip.antons_trowel.cycle_hint": "Tryck [R] för att byta läge"
+	"tooltip.antons_trowel.cycle_hint": "[R] Läge  •  [Shift+R] Ersätt"
 }
